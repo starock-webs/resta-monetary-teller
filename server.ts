@@ -18,6 +18,11 @@ const PORT = Number(process.env.PORT) || 3000;
 const app = express();
 app.use(express.json({ limit: '1mb' }));
 
+// Lightweight health check (does not depend on external market feeds)
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', uptime: process.uptime() });
+});
+
 // Public Market Data Endpoints (Guest + Authenticated)
 app.get('/api/market/snapshot', async (req, res) => {
   try {
@@ -68,7 +73,8 @@ async function startServer() {
   } else {
     const distPath = path.resolve(__dirname, 'dist');
     app.use(express.static(distPath));
-    app.get('/{*splat}', (_req, res) => {
+    // Express 4 catch-all (Express 5-style '/{*splat}' does not match in Express 4)
+    app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

@@ -5,7 +5,7 @@
     plan: free
     buildCommand: npm install && npm run build
     startCommand: npm start
-    healthCheckPath: /api/market/snapshot
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
