@@ -9,17 +9,8 @@
     envVars:
       - key: NODE_ENV
         value: production
-      - key: SQL_HOST
-        sync: false
-      - key: SQL_USER
-        sync: false
-      - key: SQL_PASSWORD
-        sync: false
-      - key: SQL_DB_NAME
-        sync: false
-      - key: SQL_ADMIN_USER
-        sync: false
-      - key: SQL_ADMIN_PASSWORD
-        sync: false
       - key: APP_URL
+        sync: false
+      # Paste the Render Postgres "Internal Database URL" here.
+      - key: DATABASE_URL
         sync: false

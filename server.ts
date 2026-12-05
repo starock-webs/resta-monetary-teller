@@ -8,6 +8,7 @@ import { authRouter } from './src/server/routes/authRoutes.ts';
 import { accountRouter } from './src/server/routes/accountRoutes.ts';
 import { rmtRouter } from './src/server/routes/rmtRoutes.ts';
 import { adminRouter } from './src/server/routes/adminRoutes.ts';
+import { pool } from './src/db/index.ts';
 
 dotenv.config();
 
@@ -21,6 +22,21 @@ app.use(express.json({ limit: '1mb' }));
 // Lightweight health check (does not depend on external market feeds)
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', uptime: process.uptime() });
+});
+
+// Database diagnostic: tells you whether DB is reachable and whether tables exist.
+// Safe to remove after setup is verified.
+app.get('/api/health/db', async (_req, res) => {
+  try {
+    const result = await pool.query("select to_regclass('public.users') as users_table");
+    res.json({ db: 'ok', usersTable: result.rows[0]?.users_table ?? null });
+  } catch (err: any) {
+    res.status(503).json({
+      db: 'error',
+      code: err?.code ?? null,
+      message: err?.message ?? 'Database connection failed',
+    });
+  }
 });
 
 // Public Market Data Endpoints (Guest + Authenticated)
